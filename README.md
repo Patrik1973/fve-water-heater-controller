@@ -1,0 +1,51 @@
+# FVE Smart Water Heater Controller
+
+*Inteligentní řízení ohřevu teplé užitkové vody s využitím fotovoltaické elektrárny, Home Assistantu, Node-RED a ESPHome.*
+
+## 1. Představení projektu
+
+Tento projekt vznikl s cílem efektivněji využívat energii vyrobenou domácí fotovoltaickou elektrárnou pro ohřev teplé užitkové vody.
+
+Můj bojler je vybaven elektrickou topnou patronou o celkovém výkonu 6 kW, rozdělenou do tří samostatně ovládaných topných stupňů, každý o výkonu 2 kW. Tato konfigurace umožňuje řídit výkon ohřevu ve stupních 2, 4 a 6 kW v závislosti na aktuální výrobě fotovoltaické elektrárny, stavu nabití baterie a teplotě vody v bojleru.
+
+Původní myšlenka byla poměrně jednoduchá – využít dostupnou energii z fotovoltaiky k ohřevu vody namísto jejího dodávání do distribuční sítě a současně zachovat dostatečnou energetickou rezervu v baterii pro spotřebu domácnosti.
+
+Pro dlouhodobý a spolehlivý provoz zařízení s takto vysokým příkonem však nestačí pouze jednoduché spínání na základě několika naměřených hodnot. Je potřeba zohlednit proměnlivé povětrnostní podmínky, hospodaření s energií v baterii, výpadky komunikace, nedostupnost senzorů nebo situace, kdy zařízení nepotvrdí provedení požadovaného povelu.
+
+Z původně jednoduché automatizace v Node-RED tak postupně vznikl komplexnější systém řízení ohřevu vody.
+
+### Hlavní cíle projektu
+
+Při návrhu regulátoru jsem se zaměřil především na následující oblasti:
+
+- Maximální využití vlastní vyrobené elektrické energie.
+- Zachování dostatečné energetické rezervy v baterii pro potřeby domácnosti.
+- Přizpůsobení regulace sezónnímu nastavení fotovoltaické elektrárny.
+- Omezení zbytečného a příliš častého spínání topných stupňů.
+- Rovnoměrné rozložení provozních hodin a počtu sepnutí mezi jednotlivá relé.
+- Detekci výpadků komunikace, neplatných a zastaralých vstupních dat.
+- Kontrolu provedení řídicích povelů prostřednictvím zpětné vazby o stavu relé.
+- Automatické obnovení provozu po dočasném výpadku komunikace za definovaných bezpečnostních podmínek.
+- Zachování nezávislých ochranných mechanismů na úrovni samotného zařízení.
+
+### Použité technologie
+
+Celý systém je postaven na třech základních platformách:
+
+- **Home Assistant** – integrace jednotlivých zařízení, získávání provozních dat, konfigurace a uživatelské rozhraní.
+- **Node-RED** – centrální řídicí logika, rozhodovací algoritmy, správa povelů, bezpečnostní kontroly a diagnostika.
+- **ESPHome** – lokální ovládání relé, měření teploty, evidence provozních statistik a nezávislý komunikační Watchdog.
+
+### Základní filozofie návrhu
+
+Jedním z hlavních principů celého projektu je, že pokud nelze zajistit spolehlivé řízení ohřevu, musí systém směřovat do bezpečného stavu, tedy k vypnutí všech topných stupňů.
+
+Z tohoto důvodu je zařízení s ESPHome vybaveno vlastním Watchdogem, který umožňuje vypnout všechna relé nezávisle na dostupnosti Home Assistantu a Node-RED.
+
+Současně zůstává zachován původní mechanický termostat bojleru, který představuje další nezávislou ochrannou vrstvu.
+
+### Účel této dokumentace
+
+Tento repozitář popisuje architekturu celého systému, logika řízení, bezpečnostní mechanismy, technickou implementaci a postupy testování.
+
+Dokumentace slouží nejen jako záznam mého vlastního řešení, ale také jako inspirace a technický podklad pro ostatní uživatele, kteří uvažují o vytvoření podobného systému řízení ohřevu vody s využitím fotovoltaické elektrárny.
