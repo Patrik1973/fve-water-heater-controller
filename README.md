@@ -86,3 +86,47 @@ Regulátor zajišťuje automatické řízení ohřevu vody s ohledem na aktuáln
 - Přepínání letního a zimního režimu.
 - Zobrazení provozních statistik jednotlivých relé.
 - Podrobná diagnostika aktuálního stavu regulátoru v Node-RED, včetně důvodů blokace ohřevu.
+
+## 3. Hardware
+
+Pro realizaci projektu jsem využil stávající fotovoltaickou elektrárnu a bojler, které jsem doplnil o vlastní řídicí jednotku s ESPHome.
+
+### Použité komponenty
+
+| Komponenta | Popis |
+|---|---|
+| Fotovoltaická elektrárna | SolaX s bateriovým úložištěm |
+| Topná patrona | Dražice TJ 6/4", 6 kW (3 × 2 kW) |
+| Řídicí jednotka | ESP8266 – D1 mini |
+| Ovládací relé | 3 samostatně ovládaná relé |
+| Výkonové stykače | Spínání jednotlivých topných stupňů |
+| Teplotní senzor | DS18B20 |
+| Mechanický termostat | Nezávislé omezení teploty vody |
+| Home Assistant server | Raspberry Pi 5 |
+
+Řídicí jednotka D1 mini společně s ovládacími relé je umístěna v krabičce na DIN liště přímo v silovém rozvaděči.
+
+Hardwarové řešení je v provozu již několik let. Současný projekt se zaměřuje především na rozšíření logiky řízení, diagnostiky a ochranných mechanismů bez nutnosti zásadních změn stávajícího hardwaru.
+
+### Řízení topné patrony
+
+Topná patrona je rozdělena do tří samostatně ovládaných topných stupňů, každý o jmenovitém výkonu 2 kW.
+
+Řídicí jednotka D1 mini ovládá prostřednictvím relé výkonové stykače, které spínají jednotlivé topné stupně. Relé řídicí jednotky tedy nespínají přímo výkonovou zátěž topné patrony.
+
+Podle počtu sepnutých stupňů lze využít následující výkon:
+
+| Počet aktivních stupňů | Jmenovitý výkon |
+|---:|---:|
+| 0 | 0 kW |
+| 1 | 2 kW |
+| 2 | 4 kW |
+| 3 | 6 kW |
+
+### Měření teploty a nezávislá ochrana
+
+Pro měření teploty vody v bojleru je použit digitální teplotní senzor DS18B20 připojený přímo k řídicí jednotce.
+
+Původní mechanický termostat zůstává funkční a může přerušit ohřev nezávisle na stavu řídicích relé, Home Assistantu nebo Node-RED.
+
+Evidované provozní hodiny relé proto představují dobu jejich sepnutí, nikoliv skutečnou dobu odběru elektrické energie topnou patronou. Regulátor pracuje s jmenovitým výkonem jednotlivých topných stupňů, nikoliv s přímo měřeným příkonem.
