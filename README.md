@@ -205,3 +205,54 @@ Node-RED nekomunikuje s řídicí jednotkou ESPHome přímo, ale prostřednictv�
 Pro potvrzení provedení povelu regulátor využívá hlášený stav jednotlivých relé. Nejedná se však o nezávislé měření stavu výkonových stykačů nebo skutečného odběru topné patrony.
 
 Při výpadku komunikace s nadřazeným systémem zajišťuje vypnutí relé lokální Watchdog v ESPHome. Mechanický termostat zůstává nezávislý na celé softwarové části systému.
+
+## 6. Node-RED Flow
+
+Node-RED představuje hlavní řídicí část celého systému. Flow je rozděleno do několika funkčních bloků, které zajišťují sběr vstupních dat, kontrolu jejich platnosti, vyhodnocení provozních podmínek a samotné ovládání relé.
+
+### Celkový přehled flow
+
+![Node-RED Flow](images/node-red-flow.png)
+
+### Hlavní funkční bloky
+
+| Funkční blok | Popis |
+|---|---|
+| Vstupní data | Získávání provozních hodnot a stavů entit z Home Assistantu. |
+| Freshness Check | Kontrola aktuálnosti zdrojových dat v Home Assistantu. |
+| Správa vstupů | Sjednocení vstupních dat a kontrola jejich platnosti a dostupnosti. |
+| Safety Controller | Vyhodnocení základních bezpečnostních podmínek a případný požadavek na okamžité vypnutí ohřevu. |
+| Správa stavů relé | Sledování hlášeného stavu jednotlivých relé, jejich dostupnosti a doby sepnutí či vypnutí. |
+| Statistiky relé | Zpracování provozních hodin a počtu sepnutí jednotlivých relé. |
+| Output Controller | Hlavní logika řízení ohřevu, výběr relé, správa povelů a zotavení po výpadku komunikace. |
+| Command Router | Směrování řídicích povelů na jednotlivá relé prostřednictvím Home Assistantu. |
+| Heartbeat Controller | Pravidelné odesílání signálu do ESPHome při splnění bezpečnostních podmínek. |
+
+### Zpracování vstupních dat
+
+Vstupní data jsou získávána kombinací pravidelného dotazování (polling) a reakce na změny stavů entit (event-driven).
+
+Tento přístup umožňuje rychle reagovat na důležité změny a současně pravidelně ověřovat dostupnost provozních dat i v situacích, kdy se jejich hodnoty delší dobu nemění.
+
+### Oddělení řízení a ochranných mechanismů
+
+Při návrhu flow jsem se snažil oddělit běžnou logiku řízení ohřevu od kontroly bezpečnostních podmínek a samotného provádění povelů.
+
+Output Controller rozhoduje o požadovaném počtu aktivních topných stupňů a výběru konkrétních relé. Současně vyhodnocuje zpětnou vazbu a kontroluje potvrzení odeslaných povelů.
+
+Command Router následně předává jednotlivé povely do Home Assistantu.
+
+### Diagnostika
+
+Důležité funkční bloky jsou doplněny diagnostickými výstupy a stavovými informacemi přímo v prostředí Node-RED.
+
+Diagnostika umožňuje sledovat zejména:
+
+- Platnost a aktuálnost vstupních dat.
+- Aktuální provozní režim regulátoru.
+- Požadovaný a aktivní počet topných stupňů.
+- Stav a dostupnost jednotlivých relé.
+- Důvody blokace ohřevu.
+- Stav ochranných mechanismů a zotavení po výpadku komunikace.
+
+Toto rozdělení usnadňuje hledání případných problémů, testování jednotlivých částí flow a jeho další rozšiřování.
