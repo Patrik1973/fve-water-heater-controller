@@ -183,41 +183,9 @@ Architektura systému je rozdělena do tří vrstev – integrační, řídicí 
 
 ### Blokové schéma
 
-```mermaid
-flowchart TD
-    FVE["SolaX FVE<br/>Střídač a bateriové úložiště"]
-
-    subgraph RPI["Raspberry Pi 5"]
-        HA["Home Assistant<br/>Integrace a dashboard"]
-        NR["Node-RED<br/>Řízení, ochrany a diagnostika"]
-        HA <-->|Data a povely| NR
-    end
-
-    ESP["ESPHome – D1 mini<br/>3 relé, DS18B20<br/>Watchdog a provozní statistiky"]
-    CONTACT["Výkonové stykače"]
-    THERM["Mechanický termostat"]
-    HEAT["Topná patrona<br/>3 × 2 kW"]
-
-    FVE <-->|Výkon, SOC, MinSOC| HA
-    HA <-->|Povely, Heartbeat a zpětná vazba| ESP
-    ESP --> CONTACT
-    CONTACT --> THERM
-    THERM --> HEAT
-
-    classDef solar fill:#fef3c7,stroke:#ca8a04,color:#713f12
-    classDef ha fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    classDef nr fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
-    classDef esp fill:#dcfce7,stroke:#16a34a,color:#14532d
-    classDef hw fill:#f1f5f9,stroke:#64748b,color:#334155
-    classDef heat fill:#ffedd5,stroke:#ea580c,color:#7c2d12
-
-    class FVE solar
-    class HA ha
-    class NR nr
-    class ESP esp
-    class CONTACT,THERM hw
-    class HEAT heat
-```
+<p align="center">
+  <img src="images/system-architecture.png" width="650" alt="Architektura systému">
+</p>
 
 ### Datové toky
 
