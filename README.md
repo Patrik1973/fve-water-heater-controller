@@ -49,3 +49,40 @@ Současně zůstává zachován původní mechanický termostat bojleru, který 
 Tento repozitář popisuje architekturu celého systému, logika řízení, bezpečnostní mechanismy, technickou implementaci a postupy testování.
 
 Dokumentace slouží nejen jako záznam mého vlastního řešení, ale také jako inspirace a technický podklad pro ostatní uživatele, kteří uvažují o vytvoření podobného systému řízení ohřevu vody s využitím fotovoltaické elektrárny.
+
+## 2. Hlavní funkce systému
+
+Regulátor zajišťuje automatické řízení ohřevu vody s ohledem na aktuální výrobu fotovoltaické elektrárny, stav nabití baterie a teplotu vody v bojleru.
+
+### Řízení ohřevu
+
+- Třístupňové řízení výkonu – 2, 4 a 6 kW.
+- Denní ohřev podle aktuální výroby FVE a stavu nabití baterie.
+- Noční ohřev s využitím dostupné energie z baterie.
+- Dynamické přizpůsobení nočního ohřevu letnímu a zimnímu nastavení minimálního SOC baterie.
+- Hystereze a časové prodlevy omezující časté spínání topných stupňů.
+
+### Správa relé
+
+- Výběr relé podle počtu sepnutí a provozních hodin.
+- Evidence provozních statistik přímo v ESPHome s jejich uchováním po restartu.
+- Postupné spínání jednotlivých topných stupňů.
+- Zpětná vazba o skutečném stavu relé a kontrola provedení povelů.
+
+### Bezpečnost a spolehlivost
+
+- Kontrola platnosti a stáří vstupních dat.
+- Ochrana proti překročení maximální teploty vody.
+- Tři vzájemně se doplňující mechanismy Watchdog.
+- Opakování nepotvrzených vypínacích povelů.
+- Blokace ohřevu při zjištěné poruše ovládání relé.
+- Automatické zotavení po výpadku komunikace s ochrannou časovou prodlevou.
+- Nezávislý mechanický termostat bojleru.
+
+### Ovládání a diagnostika
+
+- Centrální ovládání prostřednictvím Home Assistantu.
+- Ruční povolení nebo zakázání automatického ohřevu.
+- Přepínání letního a zimního režimu.
+- Zobrazení provozních statistik jednotlivých relé.
+- Podrobná diagnostika aktuálního stavu regulátoru v Node-RED, včetně důvodů blokace ohřevu.
