@@ -130,3 +130,49 @@ Pro měření teploty vody v bojleru je použit digitální teplotní senzor DS1
 Původní mechanický termostat zůstává funkční a může přerušit ohřev nezávisle na stavu řídicích relé, Home Assistantu nebo Node-RED.
 
 Evidované provozní hodiny relé proto představují dobu jejich sepnutí, nikoliv skutečnou dobu odběru elektrické energie topnou patronou. Regulátor pracuje s jmenovitým výkonem jednotlivých topných stupňů, nikoliv s přímo měřeným příkonem.
+
+## 4. Softwarové prostředí
+
+Celý systém využívá tři vzájemně propojené platformy – Home Assistant, Node-RED a ESPHome. Každá z nich má v systému vlastní úlohu.
+
+### Použité technologie
+
+| Software | Úloha v systému |
+|---|---|
+| Home Assistant OS | Centrální platforma domácí automatizace |
+| Node-RED | Logika řízení ohřevu a diagnostika |
+| ESPHome | Firmware řídicí jednotky D1 mini |
+| SolaX integrace | Získávání provozních dat z fotovoltaické elektrárny |
+| Node-RED Companion | Propojení Node-RED s Home Assistantem |
+
+### Home Assistant
+
+Home Assistant slouží jako centrální integrační a vizualizační platforma. Poskytuje regulátoru potřebná provozní data a současně umožňuje uživateli sledovat a ovládat celý systém.
+
+- Získávání aktuálního výkonu FVE a stavu nabití baterie (SOC).
+- Získávání teploty vody a stavů jednotlivých relé.
+- Nastavení minimálního SOC baterie.
+- Přepínání letního a zimního režimu.
+- Povolení nebo zakázání automatického ohřevu.
+- Vizualizace provozních hodnot a statistik.
+
+### Node-RED
+
+Node-RED je provozován jako doplněk Home Assistantu a zajišťuje hlavní logiku řízení ohřevu.
+
+Zpracovává vstupní data, vyhodnocuje provozní podmínky, rozhoduje o požadovaném výkonu ohřevu a vybírá jednotlivá relé. Současně zajišťuje kontrolu provedení povelů, bezpečnostní kontroly a diagnostiku.
+
+Rozdělení logiky do samostatných funkčních bloků usnadňuje její údržbu, testování a případné další rozšiřování.
+
+### ESPHome
+
+ESPHome zajišťuje přímé ovládání hardwaru řídicí jednotky D1 mini.
+
+- Ovládání tří relé.
+- Měření teploty pomocí senzoru DS18B20.
+- Poskytování zpětné vazby o stavu relé.
+- Evidence provozních hodin a počtu sepnutí.
+- Uchovávání provozních statistik v paměti zařízení.
+- Lokální Watchdog pro případ ztráty komunikace s nadřazeným systémem.
+
+Důležitou vlastností tohoto řešení je, že základní ochranná funkce ESPHome není závislá na dostupnosti Home Assistantu ani Node-RED. Při ztrátě pravidelného signálu (Heartbeat) dokáže řídicí jednotka samostatně vypnout všechna tři relé a zablokovat jejich další sepnutí do obnovení komunikace.
