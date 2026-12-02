@@ -333,7 +333,7 @@ V průběhu roku se mění způsob hospodaření s energií z fotovoltaické ele
 Přepínání sezónního režimu je řešeno pomocí přepínače v Home Assistantu a samostatného flow v Node-RED, které nastavuje minimální SOC baterie (MinSOC) ve střídači SolaX.
 
 <p align="center">
-  <img src="images/seasonal-battery-flow.png" width="350" alt="Sezónní přepínání min. SOC">
+  <img src="images/seasonal-battery-flow.png" width="650" alt="Sezónní přepínání min. SOC">
 </p>
 
 Aktuální hodnotu MinSOC lze kdykoliv ručně změnit podle potřeb domácnosti.
@@ -362,5 +362,5 @@ Pokud není hodnota MinSOC dostupná nebo je neplatná, regulátor noční ohře
 Přepínač na dashboardu umožňuje změnit sezónní režim a současně zobrazuje aktuální hodnotu MinSOC baterie.
 
 <p align="center">
-  <img src="images/seasonal-battery-dashboard.png" width="650" alt="Sezónní přepínání min. SOC - dashboard">
+  <img src="images/seasonal-battery-dashboard.png" width="350" alt="Sezónní přepínání min. SOC - dashboard">
 </p>
