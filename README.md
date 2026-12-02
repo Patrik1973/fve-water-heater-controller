@@ -212,7 +212,10 @@ Node-RED představuje hlavní řídicí část celého systému. Flow je rozděl
 
 ### Celkový přehled flow
 
-![Node-RED Flow](images/node-red-flow.png)
+<p align="center">
+  <img src="images/node-red-flow.png" width="650" alt="Architektura systému">
+</p>
+
 
 ### Hlavní funkční bloky
 
