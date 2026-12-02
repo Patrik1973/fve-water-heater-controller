@@ -259,3 +259,67 @@ Diagnostika umožňuje sledovat zejména:
 - Stav ochranných mechanismů a zotavení po výpadku komunikace.
 
 Toto rozdělení usnadňuje hledání případných problémů, testování jednotlivých částí flow a jeho další rozšiřování.
+
+## 7. Logika řízení ohřevu
+
+Řízení ohřevu je rozděleno do dvou základních režimů – denního a nočního. Každý režim má vlastní podmínky pro zahájení a ukončení ohřevu.
+
+### Denní ohřev
+
+Denní ohřev využívá aktuální výrobu fotovoltaické elektrárny v kombinaci se stavem nabití baterie (SOC).
+
+S rostoucí výrobou FVE a stavem nabití baterie regulátor postupně zvyšuje požadovaný výkon ohřevu.
+
+| Topný stupeň | Celkový výkon | SOC pro zapnutí | SOC pro vypnutí | Výkon FVE pro zapnutí |
+|---|---:|---:|---:|---:|
+| 1 | 2 kW | > 70 % | 65 % | > 1 250 W |
+| 2 | 4 kW | > 75 % | 70 % | > 1 700 W |
+| 3 | 6 kW | > 80 % | 75 % | > 2 000 W |
+
+Rozdílné hodnoty SOC pro zapnutí a vypnutí vytvářejí hysterezi, která omezuje opakované spínání při malých změnách stavu nabití baterie.
+
+Hranice výkonu FVE byly nastaveny na základě předchozích provozních zkušeností. Regulátor nepracuje výhradně s přebytky dodávanými do distribuční sítě, ale využívá také dostupnou energii z baterie.
+
+Jednotlivé topné stupně představují požadovaný výkon ohřevu, nikoliv pevné přiřazení konkrétních relé L1, L2 a L3.
+
+### Noční ohřev
+
+Noční ohřev je určen pro situace, kdy během dne nedošlo k dostatečnému ohřátí vody, ale v baterii stále zbývá dostatek energie.
+
+V tomto režimu jsou požadovány všechny tři topné stupně bez ohledu na aktuální výrobu FVE.
+
+| Parametr | Hodnota |
+|---|---:|
+| Časové období | 19:00–07:00 |
+| Teplota pro zahájení ohřevu | < 50 °C |
+| Cílová teplota vody | 55 °C |
+| Základní SOC pro zahájení ohřevu | > 65 % |
+| Základní SOC pro ukončení ohřevu | ≤ 55 % |
+| Požadovaný výkon ohřevu | 6 kW |
+
+Hranice SOC se dynamicky přizpůsobují aktuálnímu nastavení minimálního SOC baterie ve střídači SolaX. Tím je zohledněn rozdílný způsob hospodaření s energií v letním a zimním období.
+
+Podrobněji je tento mechanismus popsán v následující kapitole.
+
+### Časové ochrany a hystereze
+
+Pro omezení zbytečného spínání relé a krátkodobých výkyvů výkonu FVE jsou použity následující časové intervaly:
+
+| Parametr | Hodnota |
+|---|---:|
+| Minimální doba sepnutí při poklesu výroby FVE | 20 minut |
+| Minimální doba vypnutí relé před dalším sepnutím | 5 minut |
+| Doba trvání nízkého výkonu FVE před snížením výkonu ohřevu | 10 minut |
+| Prodleva mezi sepnutím jednotlivých relé | 30 sekund |
+
+Díky těmto intervalům regulátor nereaguje okamžitě na každý krátkodobý pokles výroby, například při přechodu oblačnosti.
+
+Postupné spínání jednotlivých relé současně omezuje skokové změny zatížení elektrické sítě a baterie.
+
+### Priorita ochranných podmínek
+
+Běžná logika řízení je podřízena ochranným mechanismům systému.
+
+Při dosažení maximální teploty vody 65 °C, vypnutí hlavního vypínače automatického ohřevu nebo zjištění kritické poruchy je požadováno vypnutí všech topných stupňů bez ohledu na minimální dobu sepnutí.
+
+Ochranné podmínky mají vždy přednost před požadavkem na ohřev.
