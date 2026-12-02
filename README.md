@@ -176,3 +176,64 @@ ESPHome zajišťuje přímé ovládání hardwaru řídicí jednotky D1 mini.
 - Lokální Watchdog pro případ ztráty komunikace s nadřazeným systémem.
 
 Důležitou vlastností tohoto řešení je, že základní ochranná funkce ESPHome není závislá na dostupnosti Home Assistantu ani Node-RED. Při ztrátě pravidelného signálu (Heartbeat) dokáže řídicí jednotka samostatně vypnout všechna tři relé a zablokovat jejich další sepnutí do obnovení komunikace.
+
+## 5. Architektura systému
+
+Architektura systému je rozdělena do tří vrstev – integrační, řídicí a hardwarové. Toto rozdělení umožňuje oddělit logiku řízení od samotného ovládání topné patrony.
+
+### Blokové schéma
+
+```mermaid
+flowchart TD
+    FVE["SolaX FVE<br/>Střídač a bateriové úložiště"]
+
+    subgraph RPI["Raspberry Pi 5"]
+        HA["Home Assistant<br/>Integrace a dashboard"]
+        NR["Node-RED<br/>Řízení, ochrany a diagnostika"]
+        HA <-->|Data a povely| NR
+    end
+
+    ESP["ESPHome – D1 mini<br/>3 relé, DS18B20<br/>Watchdog a provozní statistiky"]
+    CONTACT["Výkonové stykače"]
+    THERM["Mechanický termostat"]
+    HEAT["Topná patrona<br/>3 × 2 kW"]
+
+    FVE <-->|Výkon, SOC, MinSOC| HA
+    HA <-->|Povely, Heartbeat a zpětná vazba| ESP
+    ESP --> CONTACT
+    CONTACT --> THERM
+    THERM --> HEAT
+
+    classDef solar fill:#fef3c7,stroke:#ca8a04,color:#713f12
+    classDef ha fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
+    classDef nr fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef esp fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef hw fill:#f1f5f9,stroke:#64748b,color:#334155
+    classDef heat fill:#ffedd5,stroke:#ea580c,color:#7c2d12
+
+    class FVE solar
+    class HA ha
+    class NR nr
+    class ESP esp
+    class CONTACT,THERM hw
+    class HEAT heat
+```
+
+### Datové toky
+
+| Zdroj | Cíl | Přenášené informace |
+|---|---|---|
+| SolaX | Home Assistant | Výkon FVE, SOC a minimální SOC baterie |
+| Home Assistant | SolaX | Nastavení minimálního SOC baterie |
+| Home Assistant | Node-RED | Provozní data, nastavení a stavy zařízení |
+| Node-RED | Home Assistant | Řídicí povely a Heartbeat |
+| Home Assistant | ESPHome | Povely ON/OFF a Heartbeat |
+| ESPHome | Home Assistant | Teplota, stavy relé, provozní statistiky a stav Watchdogu |
+
+### Princip komunikace
+
+Node-RED nekomunikuje s řídicí jednotkou ESPHome přímo, ale prostřednictvím Home Assistantu. Ten zajišťuje předávání provozních dat, řídicích povelů a zpětné vazby.
+
+Pro potvrzení provedení povelu regulátor využívá hlášený stav jednotlivých relé. Nejedná se však o nezávislé měření stavu výkonových stykačů nebo skutečného odběru topné patrony.
+
+Při výpadku komunikace s nadřazeným systémem zajišťuje vypnutí relé lokální Watchdog v ESPHome. Mechanický termostat zůstává nezávislý na celé softwarové části systému.
