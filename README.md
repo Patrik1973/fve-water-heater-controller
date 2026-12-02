@@ -213,7 +213,7 @@ Node-RED představuje hlavní řídicí část celého systému. Flow je rozděl
 ### Celkový přehled flow
 
 <p align="center">
-  <img src="images/node-red-flow.png" width="650" alt="Architektura systému">
+  <img src="images/node-red-flow.png" width="650" alt="Celkové flow">
 </p>
 
 
@@ -323,3 +323,44 @@ Běžná logika řízení je podřízena ochranným mechanismům systému.
 Při dosažení maximální teploty vody 65 °C, vypnutí hlavního vypínače automatického ohřevu nebo zjištění kritické poruchy je požadováno vypnutí všech topných stupňů bez ohledu na minimální dobu sepnutí.
 
 Ochranné podmínky mají vždy přednost před požadavkem na ohřev.
+
+## 8. Sezónní řízení baterie
+
+V průběhu roku se mění způsob hospodaření s energií z fotovoltaické elektrárny. Zatímco v létě lze baterii více vybíjet, v zimním období preferuji zachování vyšší energetické rezervy.
+
+### Letní a zimní režim
+
+Přepínání sezónního režimu je řešeno pomocí přepínače v Home Assistantu a samostatného flow v Node-RED, které nastavuje minimální SOC baterie (MinSOC) ve střídači SolaX.
+
+<p align="center">
+  <img src="images/seasonal-battery-flow.png" width="650" alt="Sezónní přepínání min. SOC">
+</p>
+
+Aktuální hodnotu MinSOC lze kdykoliv ručně změnit podle potřeb domácnosti.
+
+### Dynamické řízení nočního ohřevu
+
+Regulátor pravidelně načítá aktuální hodnotu MinSOC a podle ní upravuje hranice pro zahájení a ukončení nočního ohřevu.
+
+- **Zapnutí:** vyšší z hodnot 65 % nebo MinSOC + 12 procentních bodů.
+- **Vypnutí:** vyšší z hodnot 55 % nebo MinSOC + 2 procentní body.
+
+| Parametr | Letní režim | Zimní režim |
+|---|---:|---:|
+| Výchozí MinSOC baterie | 30 % | 60 % |
+| SOC pro zahájení ohřevu | > 65 % | > 72 % |
+| SOC pro ukončení ohřevu | ≤ 55 % | ≤ 62 % |
+
+Při změně minimálního SOC baterie není potřeba upravovat logiku řízení ohřevu. Regulátor se automaticky přizpůsobí novému nastavení.
+
+Dynamické hranice SOC se uplatňují pouze při nočním ohřevu. Podmínky denního ohřevu zůstávají nezměněné.
+
+Pokud není hodnota MinSOC dostupná nebo je neplatná, regulátor noční ohřev nepovolí.
+
+### Ovládání v Home Assistantu
+
+Přepínač na dashboardu umožňuje změnit sezónní režim a současně zobrazuje aktuální hodnotu MinSOC baterie.
+
+<p align="center">
+  <img src="images/seasonal-battery-dashboard.png" width="650" alt="Sezónní přepínání min. SOC - dashboard">
+</p>
