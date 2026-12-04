@@ -407,3 +407,65 @@ Regulátor nevyměňuje již sepnutá relé pouze za účelem vyrovnání provoz
 Pokud nejsou provozní statistiky dostupné nebo platné, regulátor využívá pevné pořadí relé. Samotný ohřev tak není závislý na dostupnosti těchto statistik.
 
 Cílem není dosáhnout naprosto shodných provozních hodnot, ale dlouhodobě omezit nerovnoměrné opotřebení jednotlivých spínacích prvků.
+
+## 10. Ochranné mechanismy
+
+Při návrhu regulátoru jsem se snažil minimalizovat riziko nekontrolovaného ohřevu při výpadku komunikace, nedostupnosti provozních dat nebo poruše řídicího systému.
+
+Ochrana je rozdělena do několika vrstev, od kontroly vstupních dat v Node-RED až po lokální Watchdog v ESPHome a mechanický termostat bojleru.
+
+### Kontrola vstupních dat
+
+Regulátor nekontroluje pouze platnost naměřených hodnot, ale také jejich aktuálnost. Samotná dostupnost entity v Home Assistantu totiž ještě neznamená, že její hodnota odpovídá skutečnému stavu zařízení.
+
+| Vstupní hodnota | Maximální stáří dat |
+|---|---:|
+| Teplota vody v bojleru | 5 minut |
+| Stav nabití baterie (SOC) | 2 minuty |
+| Výkon FVE | 2 minuty |
+
+Při překročení těchto intervalů nebo při zjištění neplatné hodnoty je požadováno vypnutí ohřevu.
+
+### Safety Controller
+
+Safety Controller vyhodnocuje základní ochranné podmínky nezávisle na běžných požadavcích na výkon ohřevu.
+
+Důvody pro vypnutí všech topných stupňů:
+
+- Dosažení maximální teploty vody 65 °C.
+- Neplatná nebo zastaralá vstupní data.
+- Vypnutí hlavního vypínače automatického ohřevu.
+
+Tyto podmínky mají přednost před běžnou logikou řízení a minimální dobou sepnutí relé.
+
+### Watchdog mechanismy
+
+Systém využívá tři vzájemně se doplňující Watchdogy.
+
+| Watchdog | Interval | Funkce |
+|---|---:|---|
+| Input Watchdog | 30 sekund | Pravidelná kontrola dostupnosti, platnosti a aktuálnosti vstupních dat. |
+| Command Watchdog | 5 sekund | Kontrola nepotvrzených povelů, komunikačních časových limitů a stavu regulátoru. |
+| ESPHome Watchdog | 5 minut bez Heartbeatu | Lokální vypnutí všech relé a blokace jejich dalšího sepnutí. |
+
+První dva Watchdogy jsou součástí Node-RED. Třetí je implementován přímo v řídicí jednotce ESPHome a funguje nezávisle na dostupnosti nadřazeného systému.
+
+### Heartbeat
+
+Node-RED odesílá prostřednictvím Home Assistantu každých 30 sekund signál Heartbeat do řídicí jednotky ESPHome, pokud jsou splněny požadované ochranné podmínky.
+
+Pokud ESPHome neobdrží Heartbeat po dobu 5 minut:
+
+- Vypne všechna tři relé.
+- Zablokuje jejich další sepnutí.
+- Čeká na obnovení Heartbeatu.
+
+Po obnovení Heartbeatu se blokace uvolní, ale relé se automaticky nezapnou. O dalším ohřevu rozhoduje nadřazený regulátor.
+
+Po restartu řídicí jednotky jsou všechna relé vypnutá a jejich sepnutí je blokováno do přijetí platného Heartbeatu.
+
+### Mechanický termostat
+
+Poslední ochrannou vrstvu představuje původní mechanický termostat bojleru, který může přerušit ohřev nezávisle na všech softwarových komponentách.
+
+Softwarové ochrany tedy nenahrazují standardní elektrické a tepelné ochrany zařízení.
