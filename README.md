@@ -473,3 +473,43 @@ Po restartu řídicí jednotky jsou všechna relé vypnutá a jejich sepnutí je
 Poslední ochrannou vrstvu představuje původní mechanický termostat bojleru, který může přerušit ohřev nezávisle na všech softwarových komponentách.
 
 Softwarové ochrany tedy nenahrazují standardní elektrické a tepelné ochrany zařízení.
+
+## 11. Správa povelů a zotavení po poruše
+
+Odeslání povelu k sepnutí nebo vypnutí relé ještě neznamená, že byl povel skutečně proveden. Proto regulátor využívá zpětnou vazbu z ESPHome a kontroluje hlášený stav jednotlivých relé.
+
+### Kontrola provedení povelů
+
+Po odeslání povelu regulátor čeká na potvrzení požadovaného stavu relé.
+
+| Parametr | Hodnota |
+|---|---:|
+| Časový limit pro potvrzení povelu | 45 sekund |
+| Interval opakování nepotvrzeného vypínacího povelu | 5 sekund |
+| Interval kontroly povelů (Command Watchdog) | 5 sekund |
+
+Pokud při dostupné zpětné vazbě nedojde k potvrzení povelu ve stanoveném časovém limitu, regulátor vyhodnotí poruchu ovládání, požaduje vypnutí všech relé a zablokuje další ohřev.
+
+### Obnovení provozu
+
+Po restartu regulátoru nebo obnovení komunikace se systém nevrací okamžitě do běžného provozu.
+
+Nejprve proběhne následující postup:
+
+1. Ověření dostupnosti potřebných vstupních dat a zpětné vazby.
+2. Odeslání vypínacích povelů všem třem relé.
+3. Potvrzení vypnutého stavu všech relé.
+4. Ochranná prodleva 5 minut.
+5. Návrat do běžného režimu řízení.
+
+Pokud během ochranné prodlevy dojde k dalšímu výpadku komunikace nebo je některé relé hlášeno jako sepnuté, proces potvrzení vypnutého stavu se zahájí znovu.
+
+### Ruční reset poruchy
+
+Na rozdíl od běžného výpadku komunikace vyžaduje zjištěná porucha ovládání relé ruční zásah.
+
+Pro tento účel je v Node-RED připraven samostatný uzel **FVE – Reset Command Fault**.
+
+Reset je umožněn pouze při potvrzeném vypnutém stavu všech relé a bez čekajících povelů. Následně regulátor znovu provede standardní postup obnovení provozu.
+
+Cílem je zabránit nekontrolovanému opakovanému spínání při přetrvávající poruše zařízení.
