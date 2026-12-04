@@ -411,7 +411,7 @@ Cílem není dosáhnout naprosto shodných provozních hodnot, ale dlouhodobě o
 ## 10. Ochranné mechanismy
 
 <p align="center">
-  <img src="images/safety-mechanisms.png" width="850" alt="Ochranné mechanismy systému">
+  <img src="images/safety-mechanisms.png" width="650" alt="Ochranné mechanismy systému">
 </p>
 
 Při návrhu regulátoru jsem se snažil minimalizovat riziko nekontrolovaného ohřevu při výpadku komunikace, nedostupnosti provozních dat nebo poruše řídicího systému.
