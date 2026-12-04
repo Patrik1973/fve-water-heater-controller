@@ -364,3 +364,46 @@ Přepínač na dashboardu umožňuje změnit sezónní režim a současně zobra
 <p align="center">
   <img src="images/seasonal-battery-dashboard.png" width="350" alt="Sezónní přepínání min. SOC - dashboard">
 </p>
+
+## 9. Vyvažování zatížení relé
+
+Při původním způsobu řízení bylo první relé využíváno výrazně častěji než ostatní. Třetí relé se spínalo pouze při dostatečně vysoké výrobě FVE a vysokém stavu nabití baterie.
+
+Proto jsem do regulátoru doplnil dynamický výběr relé s cílem rovnoměrně rozložit jejich opotřebení a opotřebení výkonových stykačů.
+
+### Provozní statistiky
+
+Řídicí jednotka ESPHome eviduje pro každé relé dvě hodnoty:
+
+- Celkový počet sepnutí.
+- Celkovou dobu sepnutí (motohodiny).
+
+Tyto hodnoty jsou pravidelně ukládány do paměti zařízení, takže zůstávají zachovány i po restartu řídicí jednotky.
+
+### Princip výběru relé
+
+Při požadavku na zvýšení výkonu ohřevu regulátor vybírá dostupné relé podle následujících priorit:
+
+1. Nejnižší počet sepnutí.
+2. Nejnižší počet motohodin při shodném počtu sepnutí.
+3. Pevné pořadí L1, L2, L3 při shodě obou hodnot.
+
+Při snižování výkonu je naopak upřednostněno vypnutí více využívaného relé.
+
+### Příklad výběru
+
+| Relé | Počet sepnutí | Motohodiny | Priorita sepnutí |
+|---|---:|---:|---:|
+| L1 | 150 | 120 h | 3 |
+| L2 | 142 | 115 h | 2 |
+| L3 | 142 | 108 h | 1 |
+
+V tomto příkladu bude jako první upřednostněno relé L3, následně L2 a nakonec L1.
+
+### Provozní podmínky
+
+Regulátor nevyměňuje již sepnutá relé pouze za účelem vyrovnání provozních statistik. Výběr probíhá při změně požadovaného výkonu ohřevu a respektuje nastavené časové ochrany.
+
+Pokud nejsou provozní statistiky dostupné nebo platné, regulátor využívá pevné pořadí relé. Samotný ohřev tak není závislý na dostupnosti těchto statistik.
+
+Cílem není dosáhnout naprosto shodných provozních hodnot, ale dlouhodobě omezit nerovnoměrné opotřebení jednotlivých spínacích prvků.
