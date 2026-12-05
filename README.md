@@ -1,4 +1,5 @@
 # FVE Smart Water Heater Controller
+🇨🇿 **Čeština** | 🇬🇧 [English](README_EN.md)
 
 *Inteligentní řízení ohřevu teplé užitkové vody s využitím fotovoltaické elektrárny, Home Assistantu, Node-RED a ESPHome.*
 
