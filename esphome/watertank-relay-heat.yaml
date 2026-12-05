@@ -1,0 +1,589 @@
+substitutions:
+  commonname: "Switch Relay3"
+
+esphome:
+  name: switchrelay03
+  friendly_name: "WaterTank Relay Heat"
+
+esp8266:
+  board: d1_mini
+  restore_from_flash: true
+  framework:
+    version: recommended
+
+preferences:
+  flash_write_interval: 5min
+
+wifi:
+  ssid: !secret # your file
+  password: !secret # your file
+  fast_connect: true
+  min_auth_mode: WPA2
+  use_address: # your IP
+
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "switchrelay03"
+    password: !secret # your file
+
+captive_portal:
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: !secret # your file
+
+  actions:
+    - action: heartbeat
+      then:
+        - lambda: |-
+            id(watchdog_last_heartbeat) = millis();
+
+            if (!id(watchdog_ok)) {
+              id(watchdog_ok) = true;
+              id(watchdog_status).publish_state(true);
+              ESP_LOGI("watchdog", "Heartbeat received - unlocked");
+            }
+
+ota:
+  - platform: esphome
+    encryption:
+
+web_server:
+  port: 80
+  version: 2
+  ota: false
+  auth:
+    type: digest
+    username: !secret # your file
+    password: !secret # your file
+  
+# Sync time with Home Assistant.
+time:
+  - platform: homeassistant
+    id: homeassistant_time
+
+# Text sensors with general information
+text_sensor:
+  # Expose ESPHome version as sensor.
+  - platform: version
+    name: $commonname ESPhome Version
+  # Expose WiFi information as sensors.
+  - platform: wifi_info
+    ip_address:
+      name: $commonname IP
+    ssid:
+      name: $commonname SSID
+    bssid:
+      name: $commonname BSSID
+
+# DALLAS Temperature sensor
+one_wire:
+  - platform: gpio
+    pin: GPIO4
+    id: water_tank_temperature
+
+# Sensors with general information.
+sensor:
+  # Uptime sensor.
+  - platform: uptime
+    name: $commonname Uptime
+
+  # WiFi Signal sensor.
+  - platform: wifi_signal
+    name: $commonname WiFi Signal
+    update_interval: 60s
+
+  # Free Memory
+  - platform: template
+    name: $commonname ESP Free Heap
+    lambda: |-
+      int heap = ESP.getFreeHeap();
+      return heap / 1024.0;
+    unit_of_measurement: "kB"
+    icon: mdi:chip
+
+  # Temperature sensor
+  - platform: dallas_temp
+    name: WaterTank Temperature
+    address: # your hw address
+    update_interval: 10s
+    force_update: true
+
+  # L1 - Total operating hours
+  - platform: template
+    name: "WaterTank Relay Heat L1 Total OnTime"
+    id: total_ontime_l1
+    unit_of_measurement: "h"
+    device_class: duration
+    state_class: total_increasing
+    accuracy_decimals: 3
+    icon: mdi:timer-outline
+    update_interval: 60s
+    lambda: |-
+      return id(runtime_l1) / 3600.0;
+
+  # L1 - Total switching cycles
+  - platform: template
+    name: "WaterTank Relay Heat L1 Count Cycle"
+    id: total_cycles_l1
+    state_class: total_increasing
+    accuracy_decimals: 0
+    icon: mdi:counter
+    update_interval: 60s
+    lambda: |-
+      return id(cycles_l1);
+
+  # L2 - Total operating hours
+  - platform: template
+    name: "WaterTank Relay Heat L2 Total OnTime"
+    id: total_ontime_l2
+    unit_of_measurement: "h"
+    device_class: duration
+    state_class: total_increasing
+    accuracy_decimals: 3
+    icon: mdi:timer-outline
+    update_interval: 60s
+    lambda: |-
+      return id(runtime_l2) / 3600.0;
+
+  # L2 - Total switching cycles
+  - platform: template
+    name: "WaterTank Relay Heat L2 Count Cycle"
+    id: total_cycles_l2
+    state_class: total_increasing
+    accuracy_decimals: 0
+    icon: mdi:counter
+    update_interval: 60s
+    lambda: |-
+      return id(cycles_l2);
+
+  # L3 - Total operating hours
+  - platform: template
+    name: "WaterTank Relay Heat L3 Total OnTime"
+    id: total_ontime_l3
+    unit_of_measurement: "h"
+    device_class: duration
+    state_class: total_increasing
+    accuracy_decimals: 3
+    icon: mdi:timer-outline
+    update_interval: 60s
+    lambda: |-
+      return id(runtime_l3) / 3600.0;
+
+  # L3 - Total switching cycles
+  - platform: template
+    name: "WaterTank Relay Heat L3 Count Cycle"
+    id: total_cycles_l3
+    state_class: total_increasing
+    accuracy_decimals: 0
+    icon: mdi:counter
+    update_interval: 60s
+    lambda: |-
+      return id(cycles_l3);
+      
+light:
+  - platform: status_led
+    name: $commonname Switch state
+    pin: D4 #GPIO2
+
+# Global to store the on/off state of the relay for the boiler
+globals:
+  # Heartbeat watchdog
+  - id: watchdog_last_heartbeat
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+
+  - id: watchdog_ok
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  
+  - id: watertankheat_l1
+    type: bool
+    restore_value: true
+    initial_value: 'true'
+  - id: watertankheat_l2
+    type: bool
+    restore_value: true
+    initial_value: 'true'
+  - id: watertankheat_l3
+    type: bool
+    restore_value: true
+    initial_value: 'true'
+
+  # L1 - Total operating time in seconds
+  - id: runtime_l1
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+
+  # L1 - Total switching cycles
+  - id: cycles_l1
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+
+  # L1 - Runtime measurement timestamp
+  - id: runtime_timestamp_l1
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+
+  - id: runtime_active_l1
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+
+  # L2 - Runtime and switching cycles
+  - id: runtime_l2
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+
+  - id: cycles_l2
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+
+  - id: runtime_timestamp_l2
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+
+  - id: runtime_active_l2
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+
+  # L3 - Runtime and switching cycles
+  - id: runtime_l3
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+
+  - id: cycles_l3
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+
+  - id: runtime_timestamp_l3
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+
+  - id: runtime_active_l3
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+
+
+    
+switch:
+  # Switch to restart the relay.
+  - platform: restart
+    name: $commonname Restart
+
+# L1    
+  - platform: gpio
+    name: "WaterTank Relay Heat L1"
+    id: rele_1
+    internal: true
+    restore_mode: ALWAYS_OFF
+    pin:
+      number: D6
+      inverted: true
+
+    on_turn_on:
+      - lambda: |-
+          if (!id(runtime_active_l1)) {
+            id(runtime_active_l1) = true;
+            id(runtime_timestamp_l1) = millis();
+            id(cycles_l1)++;
+          }
+      - component.update: total_cycles_l1
+
+    on_turn_off:
+      - lambda: |-
+          if (id(runtime_active_l1)) {
+            uint32_t elapsed =
+              millis() - id(runtime_timestamp_l1);
+
+            id(runtime_l1) += elapsed / 1000;
+            id(runtime_active_l1) = false;
+          }
+      - component.update: total_ontime_l1
+
+  # Switch to turn on/off relay when a button is pushed.
+  # It creates a "virtual" switch based on a global variable.
+  - platform: template
+    name: WaterTank Relay Heat L1 On-Off
+    id: watertankheat_l1_active
+    #restore_state: false
+    restore_mode: RESTORE_DEFAULT_OFF
+    turn_on_action:
+      - globals.set:
+          id: watertankheat_l1
+          value: 'true'
+    turn_off_action:
+      - globals.set:
+          id: watertankheat_l1
+          value: 'false'
+    lambda: |-
+      return id(watertankheat_l1);    
+
+# L2    
+  - platform: gpio
+    name: "WaterTank Relay Heat L2"
+    id: rele_2
+    internal: true
+    restore_mode: ALWAYS_OFF
+    pin:
+      number: D7
+      inverted: true
+
+    on_turn_on:
+      - lambda: |-
+          if (!id(runtime_active_l2)) {
+            id(runtime_active_l2) = true;
+            id(runtime_timestamp_l2) = millis();
+            id(cycles_l2)++;
+          }
+      - component.update: total_cycles_l2
+
+    on_turn_off:
+      - lambda: |-
+          if (id(runtime_active_l2)) {
+            uint32_t elapsed =
+              millis() - id(runtime_timestamp_l2);
+
+            id(runtime_l2) += elapsed / 1000;
+            id(runtime_active_l2) = false;
+          }
+      - component.update: total_ontime_l2
+
+  # Switch to turn on/off relay when a button is pushed.
+  # It creates a "virtual" switch based on a global variable.
+  - platform: template
+    name: WaterTank Relay Heat L2 On-Off
+    id: watertankheat_l2_active
+    #restore_state: false
+    restore_mode: RESTORE_DEFAULT_OFF
+    turn_on_action:
+      - globals.set:
+          id: watertankheat_l2
+          value: 'true'
+    turn_off_action:
+      - globals.set:
+          id: watertankheat_l2
+          value: 'false'
+    lambda: |-
+      return id(watertankheat_l2);    
+
+# L3    
+  - platform: gpio
+    name: "WaterTank Relay Heat L3"
+    id: rele_3
+    internal: true
+    restore_mode: ALWAYS_OFF
+    pin:
+      number: D5
+      inverted: true
+
+    on_turn_on:
+      - lambda: |-
+          if (!id(runtime_active_l3)) {
+            id(runtime_active_l3) = true;
+            id(runtime_timestamp_l3) = millis();
+            id(cycles_l3)++;
+          }
+      - component.update: total_cycles_l3
+
+    on_turn_off:
+      - lambda: |-
+          if (id(runtime_active_l3)) {
+            uint32_t elapsed =
+              millis() - id(runtime_timestamp_l3);
+
+            id(runtime_l3) += elapsed / 1000;
+            id(runtime_active_l3) = false;
+          }
+      - component.update: total_ontime_l3
+
+  # Switch to turn on/off relay when a button is pushed.
+  # It creates a "virtual" switch based on a global variable.
+  - platform: template
+    name: WaterTank Relay Heat L3 On-Off
+    id: watertankheat_l3_active
+    #restore_state: false
+    restore_mode: RESTORE_DEFAULT_OFF
+    turn_on_action:
+      - globals.set:
+          id: watertankheat_l3
+          value: 'true'
+    turn_off_action:
+      - globals.set:
+          id: watertankheat_l3
+          value: 'false'
+    lambda: |-
+      return id(watertankheat_l3); 
+
+
+  # L1 - Watchdog protected relay
+  - platform: template
+    name: "WaterTank Relay Heat L1"
+    id: rele_1_control
+    optimistic: false
+    restore_mode: DISABLED
+
+    lambda: |-
+      return id(rele_1).state;
+
+    turn_on_action:
+      - if:
+          condition:
+            lambda: |-
+              return id(watchdog_ok) &&
+                (uint32_t)(millis() -
+                  id(watchdog_last_heartbeat)) < 300000UL;
+          then:
+            - switch.turn_on: rele_1
+          else:
+            - logger.log:
+                level: WARN
+                tag: watchdog
+                format: "L1 ON rejected - watchdog locked"
+
+    turn_off_action:
+      - switch.turn_off: rele_1
+
+  # L2 - Watchdog protected relay
+  - platform: template
+    name: "WaterTank Relay Heat L2"
+    id: rele_2_control
+    optimistic: false
+    restore_mode: DISABLED
+
+    lambda: |-
+      return id(rele_2).state;
+
+    turn_on_action:
+      - if:
+          condition:
+            lambda: |-
+              return id(watchdog_ok) &&
+                (uint32_t)(millis() -
+                  id(watchdog_last_heartbeat)) < 300000UL;
+          then:
+            - switch.turn_on: rele_2
+          else:
+            - logger.log:
+                level: WARN
+                tag: watchdog
+                format: "L2 ON rejected - watchdog locked"
+
+    turn_off_action:
+      - switch.turn_off: rele_2
+
+  # L3 - Watchdog protected relay
+  - platform: template
+    name: "WaterTank Relay Heat L3"
+    id: rele_3_control
+    optimistic: false
+    restore_mode: DISABLED
+
+    lambda: |-
+      return id(rele_3).state;
+
+    turn_on_action:
+      - if:
+          condition:
+            lambda: |-
+              return id(watchdog_ok) &&
+                (uint32_t)(millis() -
+                  id(watchdog_last_heartbeat)) < 300000UL;
+          then:
+            - switch.turn_on: rele_3
+          else:
+            - logger.log:
+                level: WARN
+                tag: watchdog
+                format: "L3 ON rejected - watchdog locked"
+
+    turn_off_action:
+      - switch.turn_off: rele_3
+
+
+      
+interval:
+  - interval: 10s
+    then:
+      - lambda: |-
+          uint32_t now = millis();
+
+          // L1
+          if (id(rele_1).state &&
+              id(runtime_active_l1)) {
+
+            uint32_t seconds =
+              (now - id(runtime_timestamp_l1)) / 1000;
+
+            id(runtime_l1) += seconds;
+            id(runtime_timestamp_l1) += seconds * 1000;
+          }
+
+          // L2
+          if (id(rele_2).state &&
+              id(runtime_active_l2)) {
+
+            uint32_t seconds =
+              (now - id(runtime_timestamp_l2)) / 1000;
+
+            id(runtime_l2) += seconds;
+            id(runtime_timestamp_l2) += seconds * 1000;
+          }
+
+          // L3
+          if (id(rele_3).state &&
+              id(runtime_active_l3)) {
+
+            uint32_t seconds =
+              (now - id(runtime_timestamp_l3)) / 1000;
+
+            id(runtime_l3) += seconds;
+            id(runtime_timestamp_l3) += seconds * 1000;
+          }
+
+  # Communication watchdog
+  - interval: 1s
+    then:
+      - lambda: |-
+          if (id(watchdog_ok) &&
+              (uint32_t)(millis() - id(watchdog_last_heartbeat)) >= 300000UL) {
+
+            id(watchdog_ok) = false;
+            id(watchdog_status).publish_state(false);
+
+            ESP_LOGW("watchdog", "Heartbeat timeout - locked");
+          }
+
+          if (!id(watchdog_ok)) {
+            if (id(rele_1).state) id(rele_1).turn_off();
+            if (id(rele_2).state) id(rele_2).turn_off();
+            if (id(rele_3).state) id(rele_3).turn_off();
+          }      
+
+binary_sensor:
+  - platform: template
+    name: "WaterTank Relay Heat Watchdog"
+    id: watchdog_status
+    device_class: connectivity
+    entity_category: diagnostic
+    lambda: |-
+      return id(watchdog_ok);          
+
