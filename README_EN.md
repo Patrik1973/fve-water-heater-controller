@@ -130,7 +130,7 @@ The system has three layers covering integration, control logic, and hardware. T
 ### Block Diagram
 
 <p align="center">
-  <img src="images/system-architecture.png" width="650" alt="System architecture">
+  <img src="images/system-architecture_EN.png" width="650" alt="System architecture">
 </p>
 
 ### Data Flows
@@ -343,7 +343,7 @@ The aim is to reduce uneven wear on the relays and power contactors over time.
 [↑ Back to contents](#table-of-contents)
 
 <p align="center">
-  <img src="images/safety-mechanisms.png" width="650" alt="System safety mechanisms">
+  <img src="images/safety-mechanisms_EN.png" width="650" alt="System safety mechanisms">
 </p>
 
 I designed the controller to minimize the risk of uncontrolled heating if communication fails, operating data becomes unavailable, or the control system develops a fault.
