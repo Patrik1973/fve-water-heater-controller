@@ -541,22 +541,22 @@ Součástí dashboardu je také ovládání oběhového čerpadla teplé užitko
 
 ### Konfigurace ESPHome
 
-Zveřejněná konfigurace ESPHome neobsahuje skutečné přístupové údaje ani síťové adresy. Před první kompilací je nutné doplnit parametry odpovídající vlastní instalaci.
+Zveřejněná konfigurace ESPHome neobsahuje skutečné přístupové údaje ani IP adresu zařízení. Před první kompilací je nutné doplnit parametry odpovídající vlastní instalaci.
 
-| Parametr | Popis |
-|---|---|
-| `wifi.ssid` | Název Wi-Fi sítě |
-| `wifi.password` | Heslo Wi-Fi sítě |
-| `wifi.use_address` | IP adresa nebo hostname zařízení, volitelný parametr |
-| `wifi.ap.password` | Heslo záložního přístupového bodu |
-| `api.encryption.key` | Šifrovací klíč pro komunikaci s Home Assistantem |
-| `web_server.auth.username` | Uživatelské jméno webového rozhraní |
-| `web_server.auth.password` | Heslo webového rozhraní |
-| `dallas_temp.address` | Hardwarová adresa teplotního čidla DS18B20 |
+| Sekce YAML | Parametr | Popis |
+|---|---|---|
+| `wifi` | `ssid` | Název Wi-Fi sítě |
+| `wifi` | `password` | Heslo Wi-Fi sítě |
+| `wifi` | `use_address` | IP adresa nebo hostname zařízení (volitelné) |
+| `ap` | `password` | Heslo záložního přístupového bodu |
+| `api → encryption` | `key` | Šifrovací klíč API |
+| `web_server → auth` | `username` | Uživatelské jméno webového rozhraní |
+| `web_server → auth` | `password` | Heslo webového rozhraní |
+| `dallas_temp` | `address` | Hardwarová adresa teplotního čidla DS18B20 |
 
-Přístupové údaje a šifrovací klíče je doporučeno ukládat do samostatného souboru `secrets.yaml` v konfiguračním adresáři ESPHome a v konfiguraci zařízení na ně odkazovat pomocí `!secret`.
+Místa vyžadující uživatelskou konfiguraci jsou v YAML označena komentáři `# your file`, `# your IP` a `# your address`.
 
-Místa vyžadující doplnění uživatelských parametrů jsou ve zveřejněném YAML označena komentáři.
+Přístupové údaje a šifrovací klíče ukládejte do samostatného souboru `secrets.yaml` v konfiguračním adresáři ESPHome. V konfiguraci zařízení na ně následně odkazujte pomocí `!secret` a názvu příslušného klíče.
 
 Soubor `secrets.yaml` nesmí být součástí veřejného repozitáře.
 
