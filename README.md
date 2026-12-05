@@ -528,7 +528,7 @@ Pro běžné ovládání ohřevu vody využívám jednoduchý dashboard v Home A
 Součástí dashboardu je také ovládání oběhového čerpadla teplé užitkové vody, které však není součástí tohoto regulátoru.
 
 <p align="center">
-  <img src="images/seasonal-battery-flow.png" width="650" alt="Sezónní přepínání min. SOC">
+  <img src="images/seasonal-battery-dashboard.png" width="350" alt="Dashboard">
 </p>
 
 Podrobná diagnostika regulátoru a servisní funkce jsou dostupné přímo v prostředí Node-RED.
