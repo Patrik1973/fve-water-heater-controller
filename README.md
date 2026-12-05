@@ -460,7 +460,7 @@ Podrobná diagnostika regulátoru a servisní funkce jsou dostupné přímo v pr
 
 | Soubor | Popis |
 |---|---|
-| `node-red/flow.example.json` | Hlavní flow regulátoru ohřevu vody |
+| `node-red/main-nod-red-flow.json` | Hlavní flow regulátoru ohřevu vody |
 | `node-red/seasonal-battery.json` | Samostatné flow pro přepínání letního a zimního režimu |
 | `esphome/water-tank-relay.yaml` | Konfigurace řídicí jednotky ESPHome |
 
