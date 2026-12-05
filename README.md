@@ -539,6 +539,40 @@ Součástí dashboardu je také ovládání oběhového čerpadla teplé užitko
 | `node-red/seasonal-battery.json` | Samostatné flow pro přepínání letního a zimního režimu |
 | `esphome/water-tank-relay.yaml` | Konfigurace řídicí jednotky ESPHome |
 
+### Konfigurace ESPHome
+
+Zveřejněná konfigurace ESPHome neobsahuje skutečné přístupové údaje ani síťové adresy. Před první kompilací je nutné doplnit parametry odpovídající vlastní instalaci.
+
+| Parametr | Popis |
+|---|---|
+| `wifi.ssid` | Název Wi-Fi sítě |
+| `wifi.password` | Heslo Wi-Fi sítě |
+| `wifi.use_address` | IP adresa nebo hostname zařízení, volitelný parametr |
+| `wifi.ap.password` | Heslo záložního přístupového bodu |
+| `api.encryption.key` | Šifrovací klíč pro komunikaci s Home Assistantem |
+| `web_server.auth.username` | Uživatelské jméno webového rozhraní |
+| `web_server.auth.password` | Heslo webového rozhraní |
+| `dallas_temp.address` | Hardwarová adresa teplotního čidla DS18B20 |
+
+Přístupové údaje a šifrovací klíče je doporučeno ukládat do samostatného souboru `secrets.yaml` v konfiguračním adresáři ESPHome a v konfiguraci zařízení na ně odkazovat pomocí `!secret`.
+
+Místa vyžadující doplnění uživatelských parametrů jsou ve zveřejněném YAML označena komentáři.
+
+Soubor `secrets.yaml` nesmí být součástí veřejného repozitáře.
+
+### Zabezpečení ESPHome
+
+Konfigurace využívá následující bezpečnostní nastavení:
+
+- Minimální zabezpečení Wi-Fi pomocí WPA2.
+- Šifrovanou komunikaci s Home Assistantem.
+- Šifrované nativní OTA aktualizace.
+- Webové rozhraní s Digest autentizací.
+- Zakázané OTA aktualizace prostřednictvím webového rozhraní.
+- Záložní Wi-Fi přístupový bod chráněný heslem.
+
+Webové rozhraní využívá nešifrovaný protokol HTTP, proto je doporučeno omezit přístup pouze na důvěryhodnou lokální síť.
+
 ### Požadované entity v Home Assistantu
 
 | Entita | Typ |
