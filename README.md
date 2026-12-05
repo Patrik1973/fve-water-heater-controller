@@ -2,57 +2,34 @@
 
 *Inteligentní řízení ohřevu teplé užitkové vody s využitím fotovoltaické elektrárny, Home Assistantu, Node-RED a ESPHome.*
 
+## Obsah
+
+- [1. Představení projektu](#1-představení-projektu)
+- [2. Hlavní funkce systému](#2-hlavní-funkce-systému)
+- [3. Hardware](#3-hardware)
+- [4. Softwarové prostředí](#4-softwarové-prostředí)
+- [5. Architektura systému](#5-architektura-systému)
+- [6. Node-RED Flow](#6-node-red-flow)
+- [7. Logika řízení ohřevu](#7-logika-řízení-ohřevu)
+- [8. Sezónní řízení baterie](#8-sezónní-řízení-baterie)
+- [9. Vyvažování zatížení relé](#9-vyvažování-zatížení-relé)
+- [10. Ochranné mechanismy](#10-ochranné-mechanismy)
+- [11. Správa povelů a zotavení po poruše](#11-správa-povelů-a-zotavení-po-poruše)
+- [12. Ovládání a vizualizace v Home Assistantu](#12-ovládání-a-vizualizace-v-home-assistantu)
+- [13. Instalace a konfigurace](#13-instalace-a-konfigurace)
+- [14. Testování a provozní zkušenosti](#14-testování-a-provozní-zkušenosti)
+
 ## 1. Představení projektu
 
-Tento projekt vznikl s cílem efektivněji využívat energii vyrobenou domácí fotovoltaickou elektrárnou pro ohřev teplé užitkové vody.
+Tento projekt vznikl s cílem efektivněji využívat energii vyrobenou domácí fotovoltaickou elektrárnou pro ohřev teplé užitkové vody a současně zachovat dostatečnou energetickou rezervu v baterii pro spotřebu domácnosti.
 
-Můj bojler je vybaven elektrickou topnou patronou o celkovém výkonu 6 kW, rozdělenou do tří samostatně ovládaných topných stupňů, každý o výkonu 2 kW. Tato konfigurace umožňuje řídit výkon ohřevu ve stupních 2, 4 a 6 kW v závislosti na aktuální výrobě fotovoltaické elektrárny, stavu nabití baterie a teplotě vody v bojleru.
+Můj bojler je vybaven topnou patronou o výkonu 6 kW, rozdělenou do tří samostatně ovládaných stupňů po 2 kW. Regulátor zohledňuje výrobu FVE, stav nabití baterie a teplotu vody.
 
-Původní myšlenka byla poměrně jednoduchá – využít dostupnou energii z fotovoltaiky k ohřevu vody namísto jejího dodávání do distribuční sítě a současně zachovat dostatečnou energetickou rezervu v baterii pro spotřebu domácnosti.
+Řešení využívá Home Assistant, Node-RED a ESPHome. Základním principem návrhu je přechod do bezpečného stavu (vypnutí všech topných stupňů), pokud nelze zajistit spolehlivé řízení ohřevu.
 
-Pro dlouhodobý a spolehlivý provoz zařízení s takto vysokým příkonem však nestačí pouze jednoduché spínání na základě několika naměřených hodnot. Je potřeba zohlednit proměnlivé povětrnostní podmínky, hospodaření s energií v baterii, výpadky komunikace, nedostupnost senzorů nebo situace, kdy zařízení nepotvrdí provedení požadovaného povelu.
-
-Z původně jednoduché automatizace v Node-RED tak postupně vznikl komplexnější systém řízení ohřevu vody.
-
-### Hlavní cíle projektu
-
-Při návrhu regulátoru jsem se zaměřil především na následující oblasti:
-
-- Maximální využití vlastní vyrobené elektrické energie.
-- Zachování dostatečné energetické rezervy v baterii pro potřeby domácnosti.
-- Přizpůsobení regulace sezónnímu nastavení fotovoltaické elektrárny.
-- Omezení zbytečného a příliš častého spínání topných stupňů.
-- Rovnoměrné rozložení provozních hodin a počtu sepnutí mezi jednotlivá relé.
-- Detekci výpadků komunikace, neplatných a zastaralých vstupních dat.
-- Kontrolu provedení řídicích povelů prostřednictvím zpětné vazby o stavu relé.
-- Automatické obnovení provozu po dočasném výpadku komunikace za definovaných bezpečnostních podmínek.
-- Zachování nezávislých ochranných mechanismů na úrovni samotného zařízení.
-
-### Použité technologie
-
-Celý systém je postaven na třech základních platformách:
-
-- **Home Assistant** – integrace jednotlivých zařízení, získávání provozních dat, konfigurace a uživatelské rozhraní.
-- **Node-RED** – centrální řídicí logika, rozhodovací algoritmy, správa povelů, bezpečnostní kontroly a diagnostika.
-- **ESPHome** – lokální ovládání relé, měření teploty, evidence provozních statistik a nezávislý komunikační Watchdog.
-
-### Základní filozofie návrhu
-
-Jedním z hlavních principů celého projektu je, že pokud nelze zajistit spolehlivé řízení ohřevu, musí systém směřovat do bezpečného stavu, tedy k vypnutí všech topných stupňů.
-
-Z tohoto důvodu je zařízení s ESPHome vybaveno vlastním Watchdogem, který umožňuje vypnout všechna relé nezávisle na dostupnosti Home Assistantu a Node-RED.
-
-Současně zůstává zachován původní mechanický termostat bojleru, který představuje další nezávislou ochrannou vrstvu.
-
-### Účel této dokumentace
-
-Tento repozitář popisuje architekturu celého systému, logika řízení, bezpečnostní mechanismy, technickou implementaci a postupy testování.
-
-Dokumentace slouží nejen jako záznam mého vlastního řešení, ale také jako inspirace a technický podklad pro ostatní uživatele, kteří uvažují o vytvoření podobného systému řízení ohřevu vody s využitím fotovoltaické elektrárny.
+Dokumentace popisuje architekturu, logiku řízení, ochranné mechanismy a postup nasazení. Slouží také jako technický podklad pro podobné instalace.
 
 ## 2. Hlavní funkce systému
-
-Regulátor zajišťuje automatické řízení ohřevu vody s ohledem na aktuální výrobu fotovoltaické elektrárny, stav nabití baterie a teplotu vody v bojleru.
 
 ### Řízení ohřevu
 
@@ -89,8 +66,6 @@ Regulátor zajišťuje automatické řízení ohřevu vody s ohledem na aktuáln
 
 ## 3. Hardware
 
-Pro realizaci projektu jsem využil stávající fotovoltaickou elektrárnu a bojler, které jsem doplnil o vlastní řídicí jednotku s ESPHome.
-
 ### Použité komponenty
 
 | Komponenta | Popis |
@@ -106,11 +81,7 @@ Pro realizaci projektu jsem využil stávající fotovoltaickou elektrárnu a bo
 
 Řídicí jednotka D1 mini společně s ovládacími relé je umístěna v krabičce na DIN liště přímo v silovém rozvaděči.
 
-Hardwarové řešení je v provozu již několik let. Současný projekt se zaměřuje především na rozšíření logiky řízení, diagnostiky a ochranných mechanismů bez nutnosti zásadních změn stávajícího hardwaru.
-
 ### Řízení topné patrony
-
-Topná patrona je rozdělena do tří samostatně ovládaných topných stupňů, každý o jmenovitém výkonu 2 kW.
 
 Řídicí jednotka D1 mini ovládá prostřednictvím relé výkonové stykače, které spínají jednotlivé topné stupně. Relé řídicí jednotky tedy nespínají přímo výkonovou zátěž topné patrony.
 
@@ -133,8 +104,6 @@ Evidované provozní hodiny relé proto představují dobu jejich sepnutí, niko
 
 ## 4. Softwarové prostředí
 
-Celý systém využívá tři vzájemně propojené platformy – Home Assistant, Node-RED a ESPHome. Každá z nich má v systému vlastní úlohu.
-
 ### Použité technologie
 
 | Software | Úloha v systému |
@@ -143,39 +112,10 @@ Celý systém využívá tři vzájemně propojené platformy – Home Assistant
 | Node-RED | Logika řízení ohřevu a diagnostika |
 | ESPHome | Firmware řídicí jednotky D1 mini |
 | SolaX integrace | Získávání provozních dat z fotovoltaické elektrárny |
-| Node-RED Companion | Propojení Node-RED s Home Assistantem |
+| `node-red-contrib-home-assistant-websocket` | Komunikace Node-RED s Home Assistantem |
+| Node-RED Companion | Doplňková integrace Node-RED v Home Assistantu (není podmínkou popsaného flow) |
 
-### Home Assistant
-
-Home Assistant slouží jako centrální integrační a vizualizační platforma. Poskytuje regulátoru potřebná provozní data a současně umožňuje uživateli sledovat a ovládat celý systém.
-
-- Získávání aktuálního výkonu FVE a stavu nabití baterie (SOC).
-- Získávání teploty vody a stavů jednotlivých relé.
-- Nastavení minimálního SOC baterie.
-- Přepínání letního a zimního režimu.
-- Povolení nebo zakázání automatického ohřevu.
-- Vizualizace provozních hodnot a statistik.
-
-### Node-RED
-
-Node-RED je provozován jako doplněk Home Assistantu a zajišťuje hlavní logiku řízení ohřevu.
-
-Zpracovává vstupní data, vyhodnocuje provozní podmínky, rozhoduje o požadovaném výkonu ohřevu a vybírá jednotlivá relé. Současně zajišťuje kontrolu provedení povelů, bezpečnostní kontroly a diagnostiku.
-
-Rozdělení logiky do samostatných funkčních bloků usnadňuje její údržbu, testování a případné další rozšiřování.
-
-### ESPHome
-
-ESPHome zajišťuje přímé ovládání hardwaru řídicí jednotky D1 mini.
-
-- Ovládání tří relé.
-- Měření teploty pomocí senzoru DS18B20.
-- Poskytování zpětné vazby o stavu relé.
-- Evidence provozních hodin a počtu sepnutí.
-- Uchovávání provozních statistik v paměti zařízení.
-- Lokální Watchdog pro případ ztráty komunikace s nadřazeným systémem.
-
-Důležitou vlastností tohoto řešení je, že základní ochranná funkce ESPHome není závislá na dostupnosti Home Assistantu ani Node-RED. Při ztrátě pravidelného signálu (Heartbeat) dokáže řídicí jednotka samostatně vypnout všechna tři relé a zablokovat jejich další sepnutí do obnovení komunikace.
+Node-RED je provozován jako doplněk Home Assistantu. ESPHome zajišťuje lokální ovládání hardwaru, měření teploty, provozní statistiky a ochranu při ztrátě komunikace.
 
 ## 5. Architektura systému
 
@@ -204,7 +144,7 @@ Node-RED nekomunikuje s řídicí jednotkou ESPHome přímo, ale prostřednictv�
 
 Pro potvrzení provedení povelu regulátor využívá hlášený stav jednotlivých relé. Nejedná se však o nezávislé měření stavu výkonových stykačů nebo skutečného odběru topné patrony.
 
-Při výpadku komunikace s nadřazeným systémem zajišťuje vypnutí relé lokální Watchdog v ESPHome. Mechanický termostat zůstává nezávislý na celé softwarové části systému.
+Ochranné mechanismy jednotlivých vrstev jsou popsány v [kapitole 10](#10-ochranné-mechanismy).
 
 ## 6. Node-RED Flow
 
@@ -215,7 +155,6 @@ Node-RED představuje hlavní řídicí část celého systému. Flow je rozděl
 <p align="center">
   <img src="images/node-red-flow.png" width="650" alt="Celkové flow">
 </p>
-
 
 ### Hlavní funkční bloky
 
@@ -237,14 +176,6 @@ Vstupní data jsou získávána kombinací pravidelného dotazování (polling) 
 
 Tento přístup umožňuje rychle reagovat na důležité změny a současně pravidelně ověřovat dostupnost provozních dat i v situacích, kdy se jejich hodnoty delší dobu nemění.
 
-### Oddělení řízení a ochranných mechanismů
-
-Při návrhu flow jsem se snažil oddělit běžnou logiku řízení ohřevu od kontroly bezpečnostních podmínek a samotného provádění povelů.
-
-Output Controller rozhoduje o požadovaném počtu aktivních topných stupňů a výběru konkrétních relé. Současně vyhodnocuje zpětnou vazbu a kontroluje potvrzení odeslaných povelů.
-
-Command Router následně předává jednotlivé povely do Home Assistantu.
-
 ### Diagnostika
 
 Důležité funkční bloky jsou doplněny diagnostickými výstupy a stavovými informacemi přímo v prostředí Node-RED.
@@ -257,8 +188,6 @@ Diagnostika umožňuje sledovat zejména:
 - Stav a dostupnost jednotlivých relé.
 - Důvody blokace ohřevu.
 - Stav ochranných mechanismů a zotavení po výpadku komunikace.
-
-Toto rozdělení usnadňuje hledání případných problémů, testování jednotlivých částí flow a jeho další rozšiřování.
 
 ## 7. Logika řízení ohřevu
 
@@ -299,7 +228,7 @@ V tomto režimu jsou požadovány všechny tři topné stupně bez ohledu na akt
 
 Hranice SOC se dynamicky přizpůsobují aktuálnímu nastavení minimálního SOC baterie ve střídači SolaX. Tím je zohledněn rozdílný způsob hospodaření s energií v letním a zimním období.
 
-Podrobněji je tento mechanismus popsán v následující kapitole.
+Podrobnosti jsou uvedeny v [kapitole 8](#8-sezónní-řízení-baterie).
 
 ### Časové ochrany a hystereze
 
@@ -321,8 +250,6 @@ Postupné spínání jednotlivých relé současně omezuje skokové změny zat�
 Běžná logika řízení je podřízena ochranným mechanismům systému.
 
 Při dosažení maximální teploty vody 65 °C, vypnutí hlavního vypínače automatického ohřevu nebo zjištění kritické poruchy je požadováno vypnutí všech topných stupňů bez ohledu na minimální dobu sepnutí.
-
-Ochranné podmínky mají vždy přednost před požadavkem na ohřev.
 
 ## 8. Sezónní řízení baterie
 
@@ -367,10 +294,6 @@ Přepínač na dashboardu umožňuje změnit sezónní režim a současně zobra
 
 ## 9. Vyvažování zatížení relé
 
-Při původním způsobu řízení bylo první relé využíváno výrazně častěji než ostatní. Třetí relé se spínalo pouze při dostatečně vysoké výrobě FVE a vysokém stavu nabití baterie.
-
-Proto jsem do regulátoru doplnil dynamický výběr relé s cílem rovnoměrně rozložit jejich opotřebení a opotřebení výkonových stykačů.
-
 ### Provozní statistiky
 
 Řídicí jednotka ESPHome eviduje pro každé relé dvě hodnoty:
@@ -378,7 +301,7 @@ Proto jsem do regulátoru doplnil dynamický výběr relé s cílem rovnoměrně
 - Celkový počet sepnutí.
 - Celkovou dobu sepnutí (motohodiny).
 
-Tyto hodnoty jsou pravidelně ukládány do paměti zařízení, takže zůstávají zachovány i po restartu řídicí jednotky.
+Hodnoty jsou ukládány do flash paměti zařízení s nastaveným intervalem zápisu 5 minut. Při náhlém výpadku napájení proto nemusí být zachovány poslední změny statistik.
 
 ### Princip výběru relé
 
@@ -406,7 +329,7 @@ Regulátor nevyměňuje již sepnutá relé pouze za účelem vyrovnání provoz
 
 Pokud nejsou provozní statistiky dostupné nebo platné, regulátor využívá pevné pořadí relé. Samotný ohřev tak není závislý na dostupnosti těchto statistik.
 
-Cílem není dosáhnout naprosto shodných provozních hodnot, ale dlouhodobě omezit nerovnoměrné opotřebení jednotlivých spínacích prvků.
+Cílem je dlouhodobě omezit nerovnoměrné opotřebení relé a výkonových stykačů.
 
 ## 10. Ochranné mechanismy
 
@@ -456,7 +379,7 @@ První dva Watchdogy jsou součástí Node-RED. Třetí je implementován přím
 
 ### Heartbeat
 
-Node-RED odesílá prostřednictvím Home Assistantu každých 30 sekund signál Heartbeat do řídicí jednotky ESPHome, pokud jsou splněny požadované ochranné podmínky.
+Node-RED odesílá prostřednictvím Home Assistantu signál Heartbeat v intervalu nejméně 30 sekund do řídicí jednotky ESPHome, pokud jsou splněny požadované ochranné podmínky.
 
 Pokud ESPHome neobdrží Heartbeat po dobu 5 minut:
 
@@ -527,6 +450,8 @@ Pro běžné ovládání ohřevu vody využívám jednoduchý dashboard v Home A
 
 Součástí dashboardu je také ovládání oběhového čerpadla teplé užitkové vody, které však není součástí tohoto regulátoru.
 
+Podrobná diagnostika regulátoru a servisní funkce jsou dostupné přímo v prostředí Node-RED.
+
 ## 13. Instalace a konfigurace
 
 Řešení je navrženo pro prostředí Home Assistant, Node-RED a ESPHome. Před nasazením je nutné přizpůsobit konfiguraci konkrétnímu hardwaru, fotovoltaické elektrárně a názvům entit v Home Assistantu.
@@ -548,7 +473,7 @@ Zveřejněná konfigurace ESPHome neobsahuje skutečné přístupové údaje ani
 | `wifi` | `ssid` | Název Wi-Fi sítě |
 | `wifi` | `password` | Heslo Wi-Fi sítě |
 | `wifi` | `use_address` | IP adresa nebo hostname zařízení (volitelné) |
-| `ap` | `password` | Heslo záložního přístupového bodu |
+| `wifi → ap` | `password` | Heslo záložního přístupového bodu |
 | `api → encryption` | `key` | Šifrovací klíč API |
 | `web_server → auth` | `username` | Uživatelské jméno webového rozhraní |
 | `web_server → auth` | `password` | Heslo webového rozhraní |
@@ -613,7 +538,7 @@ Jedná se především o:
 
 Při změně ochranných parametrů je nutné zohlednit také nastavení Safety Controlleru, kontroly vstupních dat a lokálního Watchdogu v ESPHome.
 
-Výchozí hodnoty vycházejí z provozních zkušeností s mojí fotovoltaickou elektrárnou a nemusí být optimální pro každou instalaci.
+Doporučení k individuálnímu odladění jsou uvedena v [kapitole 14](#14-testování-a-provozní-zkušenosti).
 
 ### Bezpečnost při instalaci
 
@@ -621,20 +546,11 @@ Před zahájením automatického provozu doporučuji ověřit jednotlivé funkce
 
 Zapojení výkonové části musí odpovídat platným elektrotechnickým předpisům a musí být provedeno osobou s odpovídající odbornou způsobilostí. Softwarové ochrany nenahrazují standardní elektrické a tepelné ochrany bojleru.
 
-
-<p align="center">
-  <img src="images/seasonal-battery-dashboard.png" width="350" alt="Dashboard">
-</p>
-
-Podrobná diagnostika regulátoru a servisní funkce jsou dostupné přímo v prostředí Node-RED.
-
 ## 14. Testování a provozní zkušenosti
 
 Hardwarová část regulátoru je v provozu již několik let. Na základě získaných zkušeností a praktických experimentů byla postupně optimalizována logika řízení ohřevu vody s ohledem na výrobu fotovoltaické elektrárny a využití bateriového úložiště. Součástí řešení jsou také bezpečnostní mechanismy, kontrola spolehlivosti komunikace a vlastní provozní diagnostika.
 
 ### Provozní zkušenosti
-
-Výchozí provozní parametry byly stanoveny empiricky na základě dlouhodobého pozorování a praktického testování.
 
 Každá instalace však vyžaduje individuální odladění s ohledem na:
 
@@ -644,7 +560,7 @@ Každá instalace však vyžaduje individuální odladění s ohledem na:
 - Objem bojleru a spotřebu teplé vody.
 - Běžnou spotřebu elektrické energie v domácnosti.
 
-Výchozí hodnoty regulátoru proto doporučuji použít jako výchozí bod a následně je postupně optimalizovat podle skutečného chování vlastní instalace.
+Doporučuji začít s uvedenými hodnotami a postupně je upravovat podle skutečného chování vlastní instalace.
 
 ### Testování
 
