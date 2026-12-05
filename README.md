@@ -513,3 +513,22 @@ Pro tento účel je v Node-RED připraven samostatný uzel **FVE – Reset Comma
 Reset je umožněn pouze při potvrzeném vypnutém stavu všech relé a bez čekajících povelů. Následně regulátor znovu provede standardní postup obnovení provozu.
 
 Cílem je zabránit nekontrolovanému opakovanému spínání při přetrvávající poruše zařízení.
+
+## 12. Ovládání a vizualizace v Home Assistantu
+
+Pro běžné ovládání ohřevu vody využívám jednoduchý dashboard v Home Assistantu, který zobrazuje pouze nejdůležitější provozní informace.
+
+- Aktuální teplotu vody v bojleru.
+- Stav jednotlivých topných relé L1, L2 a L3.
+- Možnost vypnutí všech topných stupňů.
+- Aktuální sezónní režim a nastavený minimální SOC baterie.
+- Přepínač AutoZAP pro povolení nebo zakázání automatického ohřevu.
+- Graf průběhu teploty vody v bojleru.
+
+Součástí dashboardu je také ovládání oběhového čerpadla teplé užitkové vody, které však není součástí tohoto regulátoru.
+
+<p align="center">
+  <img src="images/seasonal-battery-flow.png" width="650" alt="Sezónní přepínání min. SOC">
+</p>
+
+Podrobná diagnostika regulátoru a servisní funkce jsou dostupné přímo v prostředí Node-RED.
