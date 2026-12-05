@@ -1,4 +1,5 @@
 # FVE Smart Water Heater Controller
+🇨🇿 [Čeština](README.md) | 🇬🇧 **English**
 
 *Smart domestic hot water control using a photovoltaic (PV) system, Home Assistant, Node-RED, and ESPHome.*
 
