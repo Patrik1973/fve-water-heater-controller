@@ -20,6 +20,7 @@
 - [14. Testování a provozní zkušenosti](#14-testování-a-provozní-zkušenosti)
 
 ## 1. Představení projektu
+[↑ Zpět na obsah](#obsah)
 
 Tento projekt vznikl s cílem efektivněji využívat energii vyrobenou domácí fotovoltaickou elektrárnou pro ohřev teplé užitkové vody a současně zachovat dostatečnou energetickou rezervu v baterii pro spotřebu domácnosti.
 
@@ -30,6 +31,7 @@ Můj bojler je vybaven topnou patronou o výkonu 6 kW, rozdělenou do tří samo
 Dokumentace popisuje architekturu, logiku řízení, ochranné mechanismy a postup nasazení. Slouží také jako technický podklad pro podobné instalace.
 
 ## 2. Hlavní funkce systému
+[↑ Zpět na obsah](#obsah)
 
 ### Řízení ohřevu
 
@@ -65,6 +67,7 @@ Dokumentace popisuje architekturu, logiku řízení, ochranné mechanismy a post
 - Podrobná diagnostika aktuálního stavu regulátoru v Node-RED, včetně důvodů blokace ohřevu.
 
 ## 3. Hardware
+[↑ Zpět na obsah](#obsah)
 
 ### Použité komponenty
 
@@ -103,6 +106,7 @@ Původní mechanický termostat zůstává funkční a může přerušit ohřev 
 Evidované provozní hodiny relé proto představují dobu jejich sepnutí, nikoliv skutečnou dobu odběru elektrické energie topnou patronou. Regulátor pracuje s jmenovitým výkonem jednotlivých topných stupňů, nikoliv s přímo měřeným příkonem.
 
 ## 4. Softwarové prostředí
+[↑ Zpět na obsah](#obsah)
 
 ### Použité technologie
 
@@ -118,6 +122,7 @@ Evidované provozní hodiny relé proto představují dobu jejich sepnutí, niko
 Node-RED je provozován jako doplněk Home Assistantu. ESPHome zajišťuje lokální ovládání hardwaru, měření teploty, provozní statistiky a ochranu při ztrátě komunikace.
 
 ## 5. Architektura systému
+[↑ Zpět na obsah](#obsah)
 
 Architektura systému je rozdělena do tří vrstev – integrační, řídicí a hardwarové. Toto rozdělení umožňuje oddělit logiku řízení od samotného ovládání topné patrony.
 
@@ -147,6 +152,7 @@ Pro potvrzení provedení povelu regulátor využívá hlášený stav jednotliv
 Ochranné mechanismy jednotlivých vrstev jsou popsány v [kapitole 10](#10-ochranné-mechanismy).
 
 ## 6. Node-RED Flow
+[↑ Zpět na obsah](#obsah)
 
 Node-RED představuje hlavní řídicí část celého systému. Flow je rozděleno do několika funkčních bloků, které zajišťují sběr vstupních dat, kontrolu jejich platnosti, vyhodnocení provozních podmínek a samotné ovládání relé.
 
@@ -190,6 +196,7 @@ Diagnostika umožňuje sledovat zejména:
 - Stav ochranných mechanismů a zotavení po výpadku komunikace.
 
 ## 7. Logika řízení ohřevu
+[↑ Zpět na obsah](#obsah)
 
 Řízení ohřevu je rozděleno do dvou základních režimů – denního a nočního. Každý režim má vlastní podmínky pro zahájení a ukončení ohřevu.
 
@@ -252,6 +259,7 @@ Běžná logika řízení je podřízena ochranným mechanismům systému.
 Při dosažení maximální teploty vody 65 °C, vypnutí hlavního vypínače automatického ohřevu nebo zjištění kritické poruchy je požadováno vypnutí všech topných stupňů bez ohledu na minimální dobu sepnutí.
 
 ## 8. Sezónní řízení baterie
+[↑ Zpět na obsah](#obsah)
 
 V průběhu roku se mění způsob hospodaření s energií z fotovoltaické elektrárny. Zatímco v létě lze baterii více vybíjet, v zimním období preferuji zachování vyšší energetické rezervy.
 
@@ -293,6 +301,7 @@ Přepínač na dashboardu umožňuje změnit sezónní režim a současně zobra
 </p>
 
 ## 9. Vyvažování zatížení relé
+[↑ Zpět na obsah](#obsah)
 
 ### Provozní statistiky
 
@@ -332,6 +341,7 @@ Pokud nejsou provozní statistiky dostupné nebo platné, regulátor využívá 
 Cílem je dlouhodobě omezit nerovnoměrné opotřebení relé a výkonových stykačů.
 
 ## 10. Ochranné mechanismy
+[↑ Zpět na obsah](#obsah)
 
 <p align="center">
   <img src="images/safety-mechanisms.png" width="650" alt="Ochranné mechanismy systému">
@@ -398,6 +408,7 @@ Poslední ochrannou vrstvu představuje původní mechanický termostat bojleru,
 Softwarové ochrany tedy nenahrazují standardní elektrické a tepelné ochrany zařízení.
 
 ## 11. Správa povelů a zotavení po poruše
+[↑ Zpět na obsah](#obsah)
 
 Odeslání povelu k sepnutí nebo vypnutí relé ještě neznamená, že byl povel skutečně proveden. Proto regulátor využívá zpětnou vazbu z ESPHome a kontroluje hlášený stav jednotlivých relé.
 
@@ -438,6 +449,7 @@ Reset je umožněn pouze při potvrzeném vypnutém stavu všech relé a bez če
 Cílem je zabránit nekontrolovanému opakovanému spínání při přetrvávající poruše zařízení.
 
 ## 12. Ovládání a vizualizace v Home Assistantu
+[↑ Zpět na obsah](#obsah)
 
 Pro běžné ovládání ohřevu vody využívám jednoduchý dashboard v Home Assistantu, který zobrazuje pouze nejdůležitější provozní informace.
 
@@ -453,6 +465,7 @@ Součástí dashboardu je také ovládání oběhového čerpadla teplé užitko
 Podrobná diagnostika regulátoru a servisní funkce jsou dostupné přímo v prostředí Node-RED.
 
 ## 13. Instalace a konfigurace
+[↑ Zpět na obsah](#obsah)
 
 Řešení je navrženo pro prostředí Home Assistant, Node-RED a ESPHome. Před nasazením je nutné přizpůsobit konfiguraci konkrétnímu hardwaru, fotovoltaické elektrárně a názvům entit v Home Assistantu.
 
@@ -547,6 +560,7 @@ Před zahájením automatického provozu doporučuji ověřit jednotlivé funkce
 Zapojení výkonové části musí odpovídat platným elektrotechnickým předpisům a musí být provedeno osobou s odpovídající odbornou způsobilostí. Softwarové ochrany nenahrazují standardní elektrické a tepelné ochrany bojleru.
 
 ## 14. Testování a provozní zkušenosti
+[↑ Zpět na obsah](#obsah)
 
 Hardwarová část regulátoru je v provozu již několik let. Na základě získaných zkušeností a praktických experimentů byla postupně optimalizována logika řízení ohřevu vody s ohledem na výrobu fotovoltaické elektrárny a využití bateriového úložiště. Součástí řešení jsou také bezpečnostní mechanismy, kontrola spolehlivosti komunikace a vlastní provozní diagnostika.
 
