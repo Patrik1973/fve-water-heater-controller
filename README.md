@@ -527,6 +527,67 @@ Pro běžné ovládání ohřevu vody využívám jednoduchý dashboard v Home A
 
 Součástí dashboardu je také ovládání oběhového čerpadla teplé užitkové vody, které však není součástí tohoto regulátoru.
 
+## 13. Instalace a konfigurace
+
+Řešení je navrženo pro prostředí Home Assistant, Node-RED a ESPHome. Před nasazením je nutné přizpůsobit konfiguraci konkrétnímu hardwaru, fotovoltaické elektrárně a názvům entit v Home Assistantu.
+
+### Zdrojové soubory
+
+| Soubor | Popis |
+|---|---|
+| `node-red/flow.example.json` | Hlavní flow regulátoru ohřevu vody |
+| `node-red/seasonal-battery.json` | Samostatné flow pro přepínání letního a zimního režimu |
+| `esphome/water-tank-relay.yaml` | Konfigurace řídicí jednotky ESPHome |
+
+### Požadované entity v Home Assistantu
+
+| Entita | Typ |
+|---|---|
+| Teplota vody v bojleru | Sensor |
+| Aktuální výkon FVE | Sensor |
+| Stav nabití baterie (SOC) | Sensor |
+| Minimální SOC baterie | Number |
+| Hlavní vypínač automatického ohřevu | Input Boolean |
+| Přepínač letního a zimního režimu | Input Boolean |
+| Relé L1, L2 a L3 | Switch |
+| Motohodiny jednotlivých relé | Sensor |
+| Počet sepnutí jednotlivých relé | Sensor |
+| Stav ESPHome Watchdogu | Binary Sensor |
+
+### Postup nasazení
+
+1. Přizpůsobit konfiguraci ESPHome použitému hardwaru a zapojení GPIO.
+2. Nahrát firmware do řídicí jednotky a připojit ji k Home Assistantu.
+3. Ověřit dostupnost všech potřebných entit.
+4. Vytvořit pomocné entity (Helpers) v Home Assistantu.
+5. Importovat hlavní flow do Node-RED.
+6. Upravit názvy entit a nastavení připojení k Home Assistantu.
+7. Importovat a nakonfigurovat samostatné flow pro sezónní řízení baterie.
+8. Přizpůsobit provozní parametry regulátoru vlastní instalaci.
+9. Ověřit funkčnost ovládání relé a ochranných mechanismů před povolením automatického ohřevu.
+
+### Přizpůsobení provozních parametrů
+
+Hlavní parametry regulátoru jsou soustředěny v konfigurační části funkčního uzlu Output Controller.
+
+Jedná se především o:
+
+- Hranice SOC a výkonu FVE pro jednotlivé topné stupně.
+- Teplotní hranice a časové období nočního ohřevu.
+- Časové prodlevy a hystereze.
+- Časové limity pro potvrzování povelů a zotavení po výpadku komunikace.
+
+Při změně ochranných parametrů je nutné zohlednit také nastavení Safety Controlleru, kontroly vstupních dat a lokálního Watchdogu v ESPHome.
+
+Výchozí hodnoty vycházejí z provozních zkušeností s mojí fotovoltaickou elektrárnou a nemusí být optimální pro každou instalaci.
+
+### Bezpečnost při instalaci
+
+Před zahájením automatického provozu doporučuji ověřit jednotlivé funkce nejprve bez připojené výkonové zátěže.
+
+Zapojení výkonové části musí odpovídat platným elektrotechnickým předpisům a musí být provedeno osobou s odpovídající odbornou způsobilostí. Softwarové ochrany nenahrazují standardní elektrické a tepelné ochrany bojleru.
+
+
 <p align="center">
   <img src="images/seasonal-battery-dashboard.png" width="350" alt="Dashboard">
 </p>
