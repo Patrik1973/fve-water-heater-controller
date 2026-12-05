@@ -627,3 +627,34 @@ Zapojení výkonové části musí odpovídat platným elektrotechnickým předp
 </p>
 
 Podrobná diagnostika regulátoru a servisní funkce jsou dostupné přímo v prostředí Node-RED.
+
+## 14. Testování a provozní zkušenosti
+
+Hardwarová část regulátoru je v provozu již několik let. Na základě získaných zkušeností a praktických experimentů byla postupně optimalizována logika řízení ohřevu vody s ohledem na výrobu fotovoltaické elektrárny a využití bateriového úložiště. Součástí řešení jsou také bezpečnostní mechanismy, kontrola spolehlivosti komunikace a vlastní provozní diagnostika.
+
+### Provozní zkušenosti
+
+Výchozí provozní parametry byly stanoveny empiricky na základě dlouhodobého pozorování a praktického testování.
+
+Každá instalace však vyžaduje individuální odladění s ohledem na:
+
+- Instalovaný výkon fotovoltaické elektrárny.
+- Kapacitu a provozní parametry bateriového úložiště.
+- Výkon jednotlivých topných stupňů.
+- Objem bojleru a spotřebu teplé vody.
+- Běžnou spotřebu elektrické energie v domácnosti.
+
+Výchozí hodnoty regulátoru proto doporučuji použít jako výchozí bod a následně je postupně optimalizovat podle skutečného chování vlastní instalace.
+
+### Testování
+
+Jednotlivé funkční bloky byly ověřovány kombinací simulací a praktických testů v reálném prostředí. Zvýšená pozornost byla věnována zejména ochranným mechanismům, reakci na ztrátu komunikace, bezpečnému stavu relé a inicializaci systému po restartu.
+
+Regulátor je nasazen do reálného prostředí, kde nadále probíhá dlouhodobé ověřování automatického řízení a jeho spolehlivosti.
+
+### Možnosti dalšího rozvoje
+
+- Dlouhodobé vyhodnocení rovnoměrného zatížení relé.
+- Optimalizace provozních parametrů na základě sezónních zkušeností.
+- Rozšíření vizualizace provozních statistik v Home Assistantu.
+- Případné doplnění měření skutečné spotřeby elektrické energie při ohřevu vody.
